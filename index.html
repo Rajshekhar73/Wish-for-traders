@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027 | Trade with JAAT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-amoled: #000000;
+      --bull: #00ff88;
+      --bear: #ff3b5c;
+      --gold: #ffd700;
+      --ema9: #00d4ff;
+      --ema15: #ff9d00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-amoled);
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Live Candlestick Chart Canvas */
+    #chartCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle dark vignette overlay for text legibility over the live chart */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.86) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism dark terminal panels */
+    .glass-panel {
+      background: rgba(10, 14, 18, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glowing Button */
+    .btn-bull {
+      background: linear-gradient(135deg, #00ff88 0%, #00c46a 100%);
+      color: #02140b;
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.45), 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-bull:active {
+      transform: scale(0.96);
+    }
+    .btn-bull:hover {
+      box-shadow: 0 0 34px rgba(0, 255, 136, 0.65), 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5.5rem 1rem 2.5rem;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Interactive Profit Vault / Gift Box */
+    .vault-scene {
+      perspective: 900px;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .vault-box {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      transform-style: preserve-3d;
+      animation: vaultFloat 3.2s ease-in-out infinite;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes vaultFloat {
+      0%, 100% { transform: translateY(0px) rotateX(-16deg) rotateY(-28deg); }
+      50% { transform: translateY(-12px) rotateX(-12deg) rotateY(-18deg); }
+    }
+
+    .vault-box.opening {
+      animation: none;
+      transform: translateY(8px) scale(1.15) rotateX(-24deg) rotateY(22deg);
+    }
+
+    .vault-face {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #10171f 0%, #05080b 100%);
+      border: 2px solid rgba(255, 215, 0, 0.55);
+      box-shadow: inset 0 0 24px rgba(0, 255, 136, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .face-front  { transform: translateZ(70px); }
+    .face-back   { transform: rotateY(180deg) translateZ(70px); }
+    .face-right  { transform: rotateY(90deg) translateZ(70px); }
+    .face-left   { transform: rotateY(-90deg) translateZ(70px); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(70px); }
+
+    /* Ribbon stripes on faces */
+    .ribbon-v {
+      position: absolute;
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.9), rgba(255, 157, 0, 0.85));
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
+    }
+    .ribbon-h {
+      position: absolute;
+      height: 24px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(0, 255, 136, 0.8), rgba(255, 215, 0, 0.9));
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);
+    }
+
+    /* Animated Lid */
+    .vault-lid {
+      position: absolute;
+      width: 148px;
+      height: 148px;
+      left: -4px;
+      top: -4px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #17222c 0%, #090e13 100%);
+      border: 2px solid var(--gold);
+      transform-origin: top center;
+      transform: rotateX(90deg) translateZ(74px);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vault-box.opening .vault-lid {
+      transform: rotateX(210deg) translateZ(95px) translateY(-40px);
+      opacity: 0.2;
+    }
+
+    .vault-core-glow {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 136, 0.95) 0%, rgba(255, 215, 0, 0.5) 45%, transparent 75%);
+      opacity: 0;
+      transform: translateY(-20px) scale(0.4);
+      transition: opacity 0.45s ease, transform 0.55s ease;
+      pointer-events: none;
+    }
+    .vault-box.opening .vault-core-glow {
+      opacity: 1;
+      transform: translateY(-85px) scale(2.2);
+    }
+
+    /* Burst Particle Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* Swipeable Card Track */
+    .cards-viewport {
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+
+    .cards-track {
+      display: flex;
+      width: 400%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+
+    .wish-card {
+      width: 25%;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .card-inner {
+      min-height: 410px;
+      border-radius: 24px;
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(10, 14, 18, 0.95);
+      border: 1px solid rgba(0, 255, 136, 0.55);
+      color: #00ff88;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Animated Candlestick & 9/15 EMA Chart -->
+  <canvas id="chartCanvas"></canvas>
+  <div class="vignette-overlay"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Fixed Top-Left Corner Logo: Trade with JAAT -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3.5 pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-black/80 backdrop-blur-md border border-[#ffd700]/40 shadow-[0_0_20px_rgba(255,215,0,0.18)]">
+      <!-- Inline SVG Glowing Candlestick Icon -->
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+        <!-- Bearish Candle -->
+        <line x1="8" y1="5" x2="8" y2="22" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round"/>
+        <rect x="5.5" y="10" width="5" height="8" rx="1.2" fill="#ff3b5c"/>
+        <!-- Bullish Candle -->
+        <line x1="19" y1="3" x2="19" y2="25" stroke="#00ff88" stroke-width="2" stroke-linecap="round"/>
+        <rect x="16.2" y="7" width="5.6" height="12" rx="1.4" fill="#00ff88"/>
+        <!-- Sparkle Gold Dot -->
+        <circle cx="19" cy="4" r="1.5" fill="#ffd700"/>
+      </svg>
+      <div class="leading-tight">
+        <div class="text-xs sm:text-sm font-black tracking-wide text-white flex items-center gap-1">
+          <span>Trade with</span>
+          <span class="text-[#ffd700]">JAAT</span>
+        </div>
+        <div class="text-[9px] font-mono-num uppercase tracking-widest text-[#00ff88] flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00ff88] live-dot"></span>
+          2027 LIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle EMA Legend Pill -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-[10px] sm:text-xs font-mono-num font-bold">
+        <span class="flex items-center gap-1.5 text-[#00d4ff]">
+          <span class="w-2.5 h-0.5 rounded-full bg-[#00d4ff] shadow-[0_0_8px_#00d4ff]"></span>
+          9 EMA
+        </span>
+        <span class="text-white/25">|</span>
+        <span class="flex items-center gap-1.5 text-[#ff9d00]">
+          <span class="w-2.5 h-0.5 rounded-full bg-[#ff9d00] shadow-[0_0_8px_#ff9d00]"></span>
+          15 EMA
+        </span>
+      </div>
+
+      <!-- NEW: Fixed Top-Right Language Toggle Button (हिन्दी / EN) -->
+      <button
+        id="langToggleBtn"
+        type="button"
+        aria-label="Toggle Language Hindi or English"
+        class="flex items-center gap-1 px-1 py-1 rounded-full bg-black/85 backdrop-blur-md border border-[#ffd700]/45 shadow-[0_0_18px_rgba(255,215,0,0.2)] cursor-pointer active:scale-95 transition"
+      >
+        <span id="langPillHi" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-gray-400">
+          हिन्दी
+        </span>
+        <span id="langPillEn" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all bg-gradient-to-r from-[#00ff88] to-[#00c46a] text-[#02140b] shadow-[0_0_10px_rgba(0,255,136,0.45)]">
+          EN
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: ENTRY -->
+  <main id="screenEntry" class="screen active">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 text-center border border-[#00ff88]/25">
+      <div id="entryBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/30 text-[#00ff88] text-xs font-mono-num font-semibold mb-4">
+        <span>BULLISH BREAKOUT</span>
+        <span>•</span>
+        <span>2027</span>
+      </div>
+
+      <h1 id="entryTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+        Happy New Year <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd700] via-[#fff0a6] to-[#00ff88]">2027</span>
+      </h1>
+      <p id="entrySubtitle" class="text-sm sm:text-base text-gray-300 font-medium mb-7">
+        For Traders &amp; Their Families
+      </p>
+
+      <div class="space-y-4">
+        <div class="text-left">
+          <label id="nameLabel" for="traderNameInput" class="block text-[11px] font-mono-num uppercase tracking-widest text-gray-400 mb-2 ml-1">
+            Trader Name
+          </label>
+          <input
+            id="traderNameInput"
+            type="text"
+            maxlength="30"
+            placeholder="Enter your name, Trader..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-black/80 border border-white/20 text-white placeholder-gray-500 text-base font-medium focus:outline-none focus:border-[#00ff88] focus:ring-2 focus:ring-[#00ff88]/25 transition"
+          />
+          <p id="nameError" class="hidden text-xs text-[#ff3b5c] mt-2 ml-1 font-medium">
+            Please enter your name to unlock your 2027 setup.
+          </p>
+        </div>
+
+        <button
+          id="openSetupBtn"
+          type="button"
+          class="btn-bull w-full py-4 rounded-2xl text-base font-extrabold tracking-wide cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="openSetupBtnText">Open Your 2027 Setup</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="entryFooter" class="mt-6 text-[11px] font-mono-num text-gray-400">
+        Powered by <span class="text-[#ffd700] font-bold">Trade with JAAT</span> • Discipline First
+      </p>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: INTERACTIVE 3D PROFIT VAULT REVEAL -->
+  <section id="screenVault" class="screen">
+    <div class="text-center mb-6">
+      <div class="text-xs font-mono-num uppercase tracking-widest text-[#ffd700] mb-1">
+        <span id="vaultReadyPrefix">Setup Ready For</span> <span id="vaultTraderName" class="text-[#00ff88]">Trader</span>
+      </div>
+      <h2 id="vaultTitle" class="text-2xl sm:text-3xl font-black text-white">
+        Unlock Your Profit Vault
+      </h2>
+      <p id="vaultSubtitle" class="text-xs sm:text-sm text-gray-400 mt-1">
+        Tap the vault below to reveal your 2027 wishes
+      </p>
+    </div>
+
+    <div id="vaultTrigger" class="vault-scene my-4" role="button" tabindex="0" aria-label="Tap to open profit vault">
+      <div id="vaultBox" class="vault-box">
+        <div class="vault-core-glow"></div>
+        <div class="vault-lid">
+          <div class="ribbon-h"></div>
+          <div class="ribbon-v"></div>
+          <div class="w-10 h-10 rounded-full bg-black border-2 border-[#ffd700] flex items-center justify-center z-10 text-[#00ff88] font-black text-sm shadow-[0_0_16px_rgba(0,255,136,0.6)]">
+            $
+          </div>
+        </div>
+        <div class="vault-face face-front">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <div class="z-10 px-2.5 py-1 rounded-lg bg-black/90 border border-[#ffd700] text-[10px] font-mono-num font-bold text-[#ffd700]">
+            2027
+          </div>
+        </div>
+        <div class="vault-face face-back">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+        </div>
+        <div class="vault-face face-right">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+        </div>
+        <div class="vault-face face-left">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+        </div>
+        <div class="vault-face face-bottom"></div>
+      </div>
+    </div>
+
+    <button
+      id="vaultTapBtn"
+      type="button"
+      class="mt-6 px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-[#ffd700]/40 text-[#ffd700] text-sm font-bold tracking-wide transition cursor-pointer"
+    >
+      Tap Vault To Open
+    </button>
+  </section>
+
+  <!-- SCREEN 3: SWIPEABLE / TABBED WISH CARDS -->
+  <section id="screenCards" class="screen">
+    <div class="w-full max-w-[440px]">
+      <!-- Top Card Navigation Dots & Counter -->
+      <div class="flex items-center justify-between mb-3 px-2">
+        <div class="flex items-center gap-1.5" id="cardDots">
+          <button type="button" data-index="0" class="card-dot h-2 w-7 rounded-full bg-[#00ff88] transition-all cursor-pointer" aria-label="Card 1"></button>
+          <button type="button" data-index="1" class="card-dot h-2 w-2 rounded-full bg-white/25 transition-all cursor-pointer" aria-label="Card 2"></button>
+          <button type="button" data-index="2" class="card-dot h-2 w-2 rounded-full bg-white/25 transition-all cursor-pointer" aria-label="Card 3"></button>
+          <button type="button" data-index="3" class="card-dot h-2 w-2 rounded-full bg-white/25 transition-all cursor-pointer" aria-label="Card 4"></button>
+        </div>
+        <span id="cardCounter" class="text-xs font-mono-num text-gray-400">01 / 04</span>
+      </div>
+
+      <!-- Swipeable Viewport -->
+      <div class="cards-viewport" id="cardsViewport">
+        <div class="cards-track" id="cardsTrack">
+
+          <!-- CARD 1: Main Greeting -->
+          <div class="wish-card">
+            <div class="card-inner glass-panel border border-[#00ff88]/35">
+              <div>
+                <div id="card1Badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/30 text-[#00ff88] text-[11px] font-mono-num font-bold mb-4">
+                  <span>●</span> MAIN GREETING
+                </div>
+                <h3 id="card1Heading" class="text-2xl sm:text-3xl font-black text-white leading-tight mb-4">
+                  Happy New Year 2027, <span id="cardTraderName" class="text-[#00ff88]">Trader</span>!
+                </h3>
+                <p id="card1Note" class="text-sm sm:text-base text-gray-200 leading-relaxed font-medium">
+                  From Trade with JAAT to all trader brothers — wishing you a very Happy New Year 2027!
+                </p>
+                <p id="card1Sub" class="text-sm text-gray-300 leading-relaxed mt-3">
+                  May your setups stay sharp, your stops stay tight, and your profits run long.
+                </p>
+              </div>
+              <div class="pt-4 mt-5 border-t border-white/10 flex items-center justify-between">
+                <span id="card1Tag" class="text-xs font-mono-num text-[#ffd700] font-bold">TARGET: 2027 ATH</span>
+                <span class="swipe-hint text-xs text-gray-400">Swipe →</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Trader Shayari -->
+          <div class="wish-card">
+            <div class="card-inner glass-panel border border-[#ffd700]/35">
+              <div>
+                <div id="card2Badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffd700]/10 border border-[#ffd700]/35 text-[#ffd700] text-[11px] font-mono-num font-bold mb-4">
+                  <span>★</span> TRADER SHAYARI
+                </div>
+                <div id="card2Shayari" class="space-y-3 text-base sm:text-lg font-semibold leading-relaxed text-white">
+                  <p>
+                    Never fear a <span class="text-[#ff3b5c]">red candle</span>,<br />
+                    Never fly too high on a <span class="text-[#00ff88]">green one</span>,
+                  </p>
+                  <p class="text-gray-200">
+                    The market teaches everyone—<br />
+                    just never let go of <span class="text-[#ffd700]">discipline</span>.
+                  </p>
+                  <p class="text-gray-200">
+                    A brand-new high awaits in 2027,<br />
+                    just hold your patience,
+                  </p>
+                  <p>
+                    Trust the chart and never stop believing in yourself!
+                  </p>
+                </div>
+              </div>
+              <div class="pt-4 mt-5 border-t border-white/10 flex items-center justify-between">
+                <span class="text-xs font-mono-num text-[#00d4ff] font-bold">EMA 9 × 15</span>
+                <span class="swipe-hint text-xs text-gray-400">Swipe →</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: Discipline & Hard Work Note -->
+          <div class="wish-card">
+            <div class="card-inner glass-panel border border-[#00d4ff]/35">
+              <div>
+                <div id="card3Badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00d4ff]/10 border border-[#00d4ff]/30 text-[#00d4ff] text-[11px] font-mono-num font-bold mb-4">
+                  <span>◆</span> DISCIPLINE &amp; HARD WORK
+                </div>
+                <h3 id="card3Title" class="text-xl sm:text-2xl font-black text-white mb-4">
+                  2027 Trading Rules
+                </h3>
+                <ul id="card3List" class="space-y-3 text-sm text-gray-200">
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-[#00ff88] shrink-0"></span>
+                    <span><strong class="text-white">Risk Management:</strong> Always protect your capital first. Respect every stop-loss.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-[#00d4ff] shrink-0"></span>
+                    <span><strong class="text-white">Patience &amp; Setup:</strong> Wait for the clean 9 &amp; 15 EMA crossover. No FOMO trades.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-[#ff9d00] shrink-0"></span>
+                    <span><strong class="text-white">Consistency:</strong> Hard work, journaling, and emotional control beat luck every time.</span>
+                  </li>
+                </ul>
+                <div id="card3Quote" class="mt-5 p-3 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm font-semibold text-[#ffd700]">
+                  “Keep up the grind—big moves come to those who protect their capital first.”
+                </div>
+              </div>
+              <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
+                <span id="card3Tag" class="text-xs font-mono-num text-[#00ff88] font-bold">STAY DISCIPLINED</span>
+                <span class="swipe-hint text-xs text-gray-400">Swipe →</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 4: For Traders' Families -->
+          <div class="wish-card">
+            <div class="card-inner glass-panel border border-[#ff9d00]/40">
+              <div>
+                <div id="card4Badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff9d00]/15 border border-[#ff9d00]/40 text-[#ff9d00] text-[11px] font-mono-num font-bold mb-4">
+                  <span>♥</span> FOR TRADERS' FAMILIES
+                </div>
+                <h3 id="card4Title" class="text-2xl font-black text-white mb-3">
+                  To Every Family Behind the Screen
+                </h3>
+                <p id="card4Body1" class="text-sm sm:text-base text-gray-200 leading-relaxed">
+                  Behind every focused trader is a supportive family who stands strong through red days and celebrates every green milestone.
+                </p>
+                <p id="card4Body2" class="text-sm sm:text-base text-gray-300 leading-relaxed mt-3">
+                  Wishing good health, endless peace, joy, and true prosperity to every trader’s family in 2027. May your home always be filled with blessings.
+                </p>
+                <div class="mt-5 text-sm font-extrabold text-[#ffd700] tracking-wide">
+                  — Trade with JAAT
+                </div>
+              </div>
+
+              <!-- Final Card Actions -->
+              <div class="pt-4 mt-5 border-t border-white/10 flex items-center gap-2.5">
+                <button
+                  id="shareWishBtn"
+                  type="button"
+                  class="btn-bull flex-1 py-3 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer"
+                >
+                  Share / Copy Wish
+                </button>
+                <button
+                  id="replayBtn"
+                  type="button"
+                  class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  Replay
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Prev / Next Buttons -->
+      <div class="flex items-center justify-between gap-3 mt-4">
+        <button
+          id="prevCardBtn"
+          type="button"
+          class="flex-1 py-3 rounded-2xl glass-panel border border-white/15 text-sm font-bold text-gray-200 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition"
+        >
+          ← Prev
+        </button>
+        <button
+          id="nextCardBtn"
+          type="button"
+          class="flex-1 py-3 rounded-2xl glass-panel border border-[#00ff88]/35 text-sm font-bold text-[#00ff88] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toastMsg" class="toast-msg">Wish copied to clipboard!</div>
+
+  <script>
+    /* -----------------------------------------------------------
+       1. LIVE ANIMATED CANDLESTICK CHART + 9 EMA & 15 EMA
+    ------------------------------------------------------------ */
+    const chartCanvas = document.getElementById('chartCanvas');
+    const cCtx = chartCanvas.getContext('2d');
+
+    let candles = [];
+    const candleWidth = 14;
+    const candleGap = 6;
+    const stepX = candleWidth + candleGap;
+    let scrollOffset = 0;
+    let lastPrice = 24800;
+
+    function resizeChartCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      chartCanvas.width = window.innerWidth * dpr;
+      chartCanvas.height = window.innerHeight * dpr;
+      chartCanvas.style.width = window.innerWidth + 'px';
+      chartCanvas.style.height = window.innerHeight + 'px';
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const needed = Math.ceil(window.innerWidth / stepX) + 25;
+      if (candles.length < needed) {
+        while (candles.length < needed) {
+          candles.push(generateCandle(lastPrice));
+        }
+      }
+    }
+
+    function generateCandle(prevClose) {
+      const drift = 0.6; // Slight bullish bias for New Year vibes
+      const volatility = 32;
+      const open = prevClose;
+      const change = (Math.random() - 0.46) * volatility + drift;
+      const close = open + change;
+      const high = Math.max(open, close) + Math.random() * 18;
+      const low = Math.min(open, close) - Math.random() * 18;
+      lastPrice = close;
+      return { open, high, low, close };
+    }
+
+    function calcEMA(data, period) {
+      const k = 2 / (period + 1);
+      const emaArray = [];
+      let ema = data[0].close;
+      for (let i = 0; i < data.length; i++) {
+        ema = data[i].close * k + ema * (1 - k);
+        emaArray.push(ema);
+      }
+      return emaArray;
+    }
+
+    function drawChart() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // AMOLED pure black clear
+      cCtx.fillStyle = '#000000';
+      cCtx.fillRect(0, 0, w, h);
+
+      // Subtle terminal grid lines
+      cCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      cCtx.lineWidth = 1;
+      for (let y = 0; y < h; y += 64) {
+        cCtx.beginPath();
+        cCtx.moveTo(0, y);
+        cCtx.lineTo(w, y);
+        cCtx.stroke();
+      }
+      for (let x = -(scrollOffset % 80); x < w; x += 80) {
+        cCtx.beginPath();
+        cCtx.moveTo(x, 0);
+        cCtx.lineTo(x, h);
+        cCtx.stroke();
+      }
+
+      // Smooth scrolling
+      scrollOffset += 0.42;
+      if (scrollOffset >= stepX) {
+        scrollOffset -= stepX;
+        candles.shift();
+        candles.push(generateCandle(lastPrice));
+      }
+
+      // Determine visible min/max for vertical scaling
+      let minP = Infinity;
+      let maxP = -Infinity;
+      for (let i = 0; i < candles.length; i++) {
+        if (candles[i].low < minP) minP = candles[i].low;
+        if (candles[i].high > maxP) maxP = candles[i].high;
+      }
+      const range = Math.max(maxP - minP, 60);
+      const padTop = h * 0.14;
+      const drawH = h * 0.72;
+      const toY = (p) => padTop + drawH - ((p - minP) / range) * drawH;
+
+      // Draw Candles
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const x = i * stepX - scrollOffset;
+        if (x < -stepX || x > w + stepX) continue;
+
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#00ff88' : '#ff3b5c';
+        const wickX = x + candleWidth / 2;
+
+        // Wick
+        cCtx.strokeStyle = color;
+        cCtx.lineWidth = 1.6;
+        cCtx.globalAlpha = 0.72;
+        cCtx.beginPath();
+        cCtx.moveTo(wickX, toY(c.high));
+        cCtx.lineTo(wickX, toY(c.low));
+        cCtx.stroke();
+
+        // Body
+        const yOpen = toY(c.open);
+        const yClose = toY(c.close);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(Math.abs(yClose - yOpen), 3);
+
+        cCtx.fillStyle = color;
+        cCtx.globalAlpha = isBull ? 0.58 : 0.52;
+        cCtx.fillRect(x, bodyTop, candleWidth, bodyH);
+      }
+
+      cCtx.globalAlpha = 1;
+
+      // Draw 9 EMA (Cyan) & 15 EMA (Amber)
+      const ema9 = calcEMA(candles, 9);
+      const ema15 = calcEMA(candles, 15);
+
+      function drawEMALine(emaData, strokeColor, glowColor) {
+        cCtx.save();
+        cCtx.strokeStyle = strokeColor;
+        cCtx.lineWidth = 2.4;
+        cCtx.shadowColor = glowColor;
+        cCtx.shadowBlur = 12;
+        cCtx.beginPath();
+        for (let i = 0; i < emaData.length; i++) {
+          const x = i * stepX - scrollOffset + candleWidth / 2;
+          const y = toY(emaData[i]);
+          if (i === 0) cCtx.moveTo(x, y);
+          else cCtx.lineTo(x, y);
+        }
+        cCtx.stroke();
+        cCtx.restore();
+      }
+
+      drawEMALine(ema15, '#ff9d00', 'rgba(255, 157, 0, 0.7)');
+      drawEMALine(ema9, '#00d4ff', 'rgba(0, 212, 255, 0.7)');
+
+      requestAnimationFrame(drawChart);
+    }
+
+    /* -----------------------------------------------------------
+       2. CONFETTI / PARTICLE BURST ON VAULT OPEN
+    ------------------------------------------------------------ */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const pCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      const colors = ['#00ff88', '#ffd700', '#00d4ff', '#ff9d00', '#ff3b5c', '#ffffff'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 10;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25
+        });
+      }
+      animateParticles();
+    }
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter((p) => p.life > 0);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24; // gravity
+        p.life -= p.decay;
+        p.rot += p.vrot;
+
+        pCtx.save();
+        pCtx.translate(p.x, p.y);
+        pCtx.rotate(p.rot);
+        pCtx.globalAlpha = Math.max(p.life, 0);
+        pCtx.fillStyle = p.color;
+        pCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        pCtx.restore();
+      }
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animateParticles);
+      }
+    }
+
+    /* -----------------------------------------------------------
+       3. APP FLOW, VAULT INTERACTION & SWIPEABLE CARDS
+    ------------------------------------------------------------ */
+    const screenEntry = document.getElementById('screenEntry');
+    const screenVault = document.getElementById('screenVault');
+    const screenCards = document.getElementById('screenCards');
+
+    const traderNameInput = document.getElementById('traderNameInput');
+    const nameError = document.getElementById('nameError');
+    const openSetupBtn = document.getElementById('openSetupBtn');
+    const vaultTraderName = document.getElementById('vaultTraderName');
+    const cardTraderName = document.getElementById('cardTraderName');
+
+    const vaultTrigger = document.getElementById('vaultTrigger');
+    const vaultBox = document.getElementById('vaultBox');
+    const vaultTapBtn = document.getElementById('vaultTapBtn');
+
+    const cardsTrack = document.getElementById('cardsTrack');
+    const cardsViewport = document.getElementById('cardsViewport');
+    const cardDots = document.querySelectorAll('.card-dot');
+    const cardCounter = document.getElementById('cardCounter');
+    const prevCardBtn = document.getElementById('prevCardBtn');
+    const nextCardBtn = document.getElementById('nextCardBtn');
+
+    const shareWishBtn = document.getElementById('shareWishBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const langPillHi = document.getElementById('langPillHi');
+    const langPillEn = document.getElementById('langPillEn');
+
+    let currentLang = 'en';
+    let traderName = 'Trader';
+    let currentCard = 0;
+    const totalCards = 4;
+    let vaultOpened = false;
+
+    const translations = {
+      en: {
+        entryBadge: '<span>BULLISH BREAKOUT</span><span>•</span><span>2027</span>',
+        entryTitle: 'Happy New Year <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd700] via-[#fff0a6] to-[#00ff88]">2027</span>',
+        entrySubtitle: 'For Traders &amp; Their Families',
+        nameLabel: 'Trader Name',
+        namePlaceholder: 'Enter your name, Trader...',
+        nameError: 'Please enter your name to unlock your 2027 setup.',
+        openSetupBtnText: 'Open Your 2027 Setup',
+        entryFooter: 'Powered by <span class="text-[#ffd700] font-bold">Trade with JAAT</span> • Discipline First',
+        vaultReadyPrefix: 'Setup Ready For',
+        vaultTitle: 'Unlock Your Profit Vault',
+        vaultSubtitle: 'Tap the vault below to reveal your 2027 wishes',
+        vaultTapBtn: 'Tap Vault To Open',
+        swipeHint: 'Swipe →',
+        card1Badge: '<span>●</span> MAIN GREETING',
+        card1Heading: (name) => `Happy New Year 2027, <span id="cardTraderName" class="text-[#00ff88]">${name}</span>!`,
+        card1Note: 'From Trade with JAAT to all trader brothers — wishing you a very Happy New Year 2027!',
+        card1Sub: 'May your setups stay sharp, your stops stay tight, and your profits run long.',
+        card1Tag: 'TARGET: 2027 ATH',
+        card2Badge: '<span>★</span> TRADER SHAYARI',
+        card2Shayari: `
+          <p>Never fear a <span class="text-[#ff3b5c]">red candle</span>,<br />Never fly too high on a <span class="text-[#00ff88]">green one</span>,</p>
+          <p class="text-gray-200">The market teaches everyone—<br />just never let go of <span class="text-[#ffd700]">discipline</span>.</p>
+          <p class="text-gray-200">A brand-new high awaits in 2027,<br />just hold your patience,</p>
+          <p>Trust the chart and never stop believing in yourself!</p>`,
+        card3Badge: '<span>◆</span> DISCIPLINE &amp; HARD WORK',
+        card3Title: '2027 Trading Rules',
+        card3List: `
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#00ff88] shrink-0"></span>
+            <span><strong class="text-white">Risk Management:</strong> Always protect your capital first. Respect every stop-loss.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#00d4ff] shrink-0"></span>
+            <span><strong class="text-white">Patience &amp; Setup:</strong> Wait for the clean 9 &amp; 15 EMA crossover. No FOMO trades.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#ff9d00] shrink-0"></span>
+            <span><strong class="text-white">Consistency:</strong> Hard work, journaling, and emotional control beat luck every time.</span>
+          </li>`,
+        card3Quote: '“Keep up the grind—big moves come to those who protect their capital first.”',
+        card3Tag: 'STAY DISCIPLINED',
+        card4Badge: '<span>♥</span> FOR TRADERS\' FAMILIES',
+        card4Title: 'To Every Family Behind the Screen',
+        card4Body1: 'Behind every focused trader is a supportive family who stands strong through red days and celebrates every green milestone.',
+        card4Body2: 'Wishing good health, endless peace, joy, and true prosperity to every trader’s family in 2027. May your home always be filled with blessings.',
+        shareWishBtn: 'Share / Copy Wish',
+        replayBtn: 'Replay',
+        prevBtn: '← Prev',
+        nextBtn: 'Next →',
+        toastCopied: 'Wish copied! Share it with your trader squad.',
+        toastFailed: 'Copy failed. Please copy the link manually.',
+        shareText: (name, url) =>
+          `Happy New Year 2027, ${name}!\n\n` +
+          `From Trade with JAAT to all trader brothers — wishing you a very Happy New Year 2027!\n` +
+          `May your setups stay sharp, your stops stay tight, and your profits run long.\n\n` +
+          `Never fear a red candle, never fly too high on a green one,\n` +
+          `The market teaches everyone—just never let go of discipline.\n\n` +
+          `Check it out: ${url}`
+      },
+      hi: {
+        entryBadge: '<span>बुलिश ब्रेकआउट</span><span>•</span><span>2027</span>',
+        entryTitle: 'नया साल मुबारक <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd700] via-[#fff0a6] to-[#00ff88]">2027</span>',
+        entrySubtitle: 'सभी ट्रेडर्स और उनके परिवारों के लिए',
+        nameLabel: 'ट्रेडर का नाम',
+        namePlaceholder: 'अपना नाम लिखें, ट्रेडर...',
+        nameError: 'अपना 2027 सेटअप खोलने के लिए कृपया नाम लिखें।',
+        openSetupBtnText: 'अपना 2027 सेटअप खोलें',
+        entryFooter: 'प्रस्तुति: <span class="text-[#ffd700] font-bold">Trade with JAAT</span> • अनुशासन ही सबसे पहले',
+        vaultReadyPrefix: 'सेटअप तैयार है:',
+        vaultTitle: 'अपना प्रॉफ़िट वॉल्ट खोलें',
+        vaultSubtitle: '2027 की शुभकामनाएँ देखने के लिए वॉल्ट पर टैप करें',
+        vaultTapBtn: 'खोलने के लिए टैप करें',
+        swipeHint: 'स्वाइप →',
+        card1Badge: '<span>●</span> मुख्य शुभकामनाएँ',
+        card1Heading: (name) => `नया साल 2027 मुबारक, <span id="cardTraderName" class="text-[#00ff88]">${name}</span>!`,
+        card1Note: 'Trade with JAAT की तरफ़ से सभी ट्रेडर्स भाइयों को नए साल 2027 की ढेर सारी शुभकामनाएँ!',
+        card1Sub: 'ईश्वर करे आपके सेटअप सटीक रहें, स्टॉप-लॉस हमेशा सुरक्षित रहें और प्रॉफ़िट लंबा चले।',
+        card1Tag: 'लक्ष्य: 2027 ATH',
+        card2Badge: '<span>★</span> ट्रेडर शायरी',
+        card2Shayari: `
+          <p><span class="text-[#ff3b5c]">रेड कैंडल</span> से डरना मत,<br /><span class="text-[#00ff88]">ग्रीन कैंडल</span> से उड़ना मत,</p>
+          <p class="text-gray-200">मार्केट सबको सिखाता है,<br />बस <span class="text-[#ffd700]">डिसिप्लिन</span> छोड़ना मत।</p>
+          <p class="text-gray-200">नए साल 2027 में नया हाई बनेगा,<br />बस थोड़ा धैर्य रखो,</p>
+          <p>चार्ट पर भरोसा और खुद पर यकीन रखना कभी मत भूलना!</p>`,
+        card3Badge: '<span>◆</span> अनुशासन और मेहनत',
+        card3Title: '2027 के ट्रेडिंग नियम',
+        card3List: `
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#00ff88] shrink-0"></span>
+            <span><strong class="text-white">रिस्क मैनेजमेंट:</strong> सबसे पहले अपनी कैपिटल बचाएँ। हर स्टॉप-लॉस का सम्मान करें।</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#00d4ff] shrink-0"></span>
+            <span><strong class="text-white">धैर्य और सेटअप:</strong> साफ 9 &amp; 15 EMA क्रॉसओवर का इंतज़ार करें। FOMO से बचें।</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-[#ff9d00] shrink-0"></span>
+            <span><strong class="text-white">निरंतरता:</strong> कड़ी मेहनत, जर्नलिंग और शांत दिमाग़ हर बार किस्मत को हराते हैं।</span>
+          </li>`,
+        card3Quote: '“मेहनत जारी रखें—बड़े मुनाफ़े उन्हीं को मिलते हैं जो पहले अपनी कैपिटल बचाते हैं।”',
+        card3Tag: 'अनुशासन बनाए रखें',
+        card4Badge: '<span>♥</span> ट्रेडर्स के परिवारों के लिए',
+        card4Title: 'स्क्रीन के पीछे खड़े हर परिवार को नमन',
+        card4Body1: 'हर एकाग्र ट्रेडर के पीछे एक ऐसा परिवार होता है जो रेड डेज़ में मज़बूती से साथ खड़ा रहता है और हर ग्रीन माइलस्टोन की खुशी मनाता है।',
+        card4Body2: '2027 में सभी ट्रेडर्स के परिवारों को अच्छा स्वास्थ्य, असीम शांति, खुशियाँ और सच्ची समृद्धि मिले—यही दिल से कामना है।',
+        shareWishBtn: 'शेयर / कॉपी करें',
+        replayBtn: 'दोबारा देखें',
+        prevBtn: '← पिछला',
+        nextBtn: 'अगला →',
+        toastCopied: 'विश कॉपी हो गई! अपने ट्रेडर ग्रुप में शेयर करें।',
+        toastFailed: 'कॉपी नहीं हो सका। कृपया लिंक मैन्युअली कॉपी करें।',
+        shareText: (name, url) =>
+          `नया साल 2027 मुबारक, ${name}!\n\n` +
+          `Trade with JAAT की तरफ़ से सभी ट्रेडर्स भाइयों को नए साल 2027 की ढेर सारी शुभकामनाएँ!\n` +
+          `ईश्वर करे आपके सेटअप सटीक रहें, स्टॉप-लॉस हमेशा सुरक्षित रहें और प्रॉफ़िट लंबा चले।\n\n` +
+          `रेड कैंडल से डरना मत, ग्रीन कैंडल से उड़ना मत,\n` +
+          `मार्केट सबको सिखाता है, बस डिसिप्लिन छोड़ना मत।\n\n` +
+          `यहाँ देखें: ${url}`
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      // Toggle pill active styling
+      if (lang === 'hi') {
+        langPillHi.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all bg-gradient-to-r from-[#00ff88] to-[#00c46a] text-[#02140b] shadow-[0_0_10px_rgba(0,255,136,0.45)]';
+        langPillEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-gray-400';
+      } else {
+        langPillEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all bg-gradient-to-r from-[#00ff88] to-[#00c46a] text-[#02140b] shadow-[0_0_10px_rgba(0,255,136,0.45)]';
+        langPillHi.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-gray-400';
+      }
+
+      // Entry Screen
+      document.getElementById('entryBadge').innerHTML = t.entryBadge;
+      document.getElementById('entryTitle').innerHTML = t.entryTitle;
+      document.getElementById('entrySubtitle').innerHTML = t.entrySubtitle;
+      document.getElementById('nameLabel').textContent = t.nameLabel;
+      traderNameInput.placeholder = t.namePlaceholder;
+      nameError.textContent = t.nameError;
+      document.getElementById('openSetupBtnText').textContent = t.openSetupBtnText;
+      document.getElementById('entryFooter').innerHTML = t.entryFooter;
+
+      // Vault Screen
+      document.getElementById('vaultReadyPrefix').textContent = t.vaultReadyPrefix;
+      document.getElementById('vaultTitle').textContent = t.vaultTitle;
+      document.getElementById('vaultSubtitle').textContent = t.vaultSubtitle;
+      vaultTapBtn.textContent = t.vaultTapBtn;
+
+      // Cards
+      document.getElementById('card1Badge').innerHTML = t.card1Badge;
+      document.getElementById('card1Heading').innerHTML = t.card1Heading(traderName);
+      document.getElementById('card1Note').textContent = t.card1Note;
+      document.getElementById('card1Sub').textContent = t.card1Sub;
+      document.getElementById('card1Tag').textContent = t.card1Tag;
+
+      document.getElementById('card2Badge').innerHTML = t.card2Badge;
+      document.getElementById('card2Shayari').innerHTML = t.card2Shayari;
+
+      document.getElementById('card3Badge').innerHTML = t.card3Badge;
+      document.getElementById('card3Title').textContent = t.card3Title;
+      document.getElementById('card3List').innerHTML = t.card3List;
+      document.getElementById('card3Quote').textContent = t.card3Quote;
+      document.getElementById('card3Tag').textContent = t.card3Tag;
+
+      document.getElementById('card4Badge').innerHTML = t.card4Badge;
+      document.getElementById('card4Title').textContent = t.card4Title;
+      document.getElementById('card4Body1').textContent = t.card4Body1;
+      document.getElementById('card4Body2').textContent = t.card4Body2;
+
+      document.querySelectorAll('.swipe-hint').forEach((el) => {
+        el.textContent = t.swipeHint;
+      });
+
+      shareWishBtn.textContent = t.shareWishBtn;
+      replayBtn.textContent = t.replayBtn;
+      prevCardBtn.textContent = t.prevBtn;
+      nextCardBtn.textContent = t.nextBtn;
+    }
+
+    langToggleBtn.addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'hi' : 'en');
+    });
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add('show');
+      setTimeout(() => toastMsg.classList.remove('show'), 2400);
+    }
+
+    function switchScreen(target) {
+      [screenEntry, screenVault, screenCards].forEach((s) => s.classList.remove('active'));
+      target.classList.add('active');
+    }
+
+    function proceedToVault() {
+      const val = traderNameInput.value.trim();
+      if (!val) {
+        nameError.classList.remove('hidden');
+        traderNameInput.focus();
+        return;
+      }
+      nameError.classList.add('hidden');
+      traderName = val;
+      vaultTraderName.textContent = traderName;
+      document.getElementById('card1Heading').innerHTML = translations[currentLang].card1Heading(traderName);
+      vaultOpened = false;
+      vaultBox.classList.remove('opening');
+      switchScreen(screenVault);
+    }
+
+    openSetupBtn.addEventListener('click', proceedToVault);
+    traderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') proceedToVault();
+    });
+
+    function openVault() {
+      if (vaultOpened) return;
+      vaultOpened = true;
+      vaultBox.classList.add('opening');
+      launchConfetti();
+      setTimeout(() => {
+        updateCardUI(0);
+        switchScreen(screenCards);
+      }, 950);
+    }
+
+    vaultTrigger.addEventListener('click', openVault);
+    vaultTapBtn.addEventListener('click', openVault);
+    vaultTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openVault();
+    });
+
+    function updateCardUI(index) {
+      currentCard = Math.max(0, Math.min(totalCards - 1, index));
+      cardsTrack.style.transform = `translateX(-${currentCard * 25}%)`;
+      cardCounter.textContent = `0${currentCard + 1} / 0${totalCards}`;
+
+      cardDots.forEach((dot, i) => {
+        if (i === currentCard) {
+          dot.classList.remove('w-2', 'bg-white/25');
+          dot.classList.add('w-7', 'bg-[#00ff88]');
+        } else {
+          dot.classList.remove('w-7', 'bg-[#00ff88]');
+          dot.classList.add('w-2', 'bg-white/25');
+        }
+      });
+
+      prevCardBtn.disabled = currentCard === 0;
+      nextCardBtn.disabled = currentCard === totalCards - 1;
+    }
+
+    prevCardBtn.addEventListener('click', () => updateCardUI(currentCard - 1));
+    nextCardBtn.addEventListener('click', () => updateCardUI(currentCard + 1));
+    cardDots.forEach((dot) => {
+      dot.addEventListener('click', () => updateCardUI(Number(dot.dataset.index)));
+    });
+
+    // Touch Swipe Support for Wish Cards
+    let touchStartX = 0;
+    let touchEndX = 0;
+    cardsViewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    cardsViewport.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) updateCardUI(currentCard + 1);
+        else updateCardUI(currentCard - 1);
+      }
+    }, { passive: true });
+
+    // Share / Copy Wish (uses execCommand fallback for universal compatibility)
+    shareWishBtn.addEventListener('click', () => {
+      const t = translations[currentLang];
+      const shareText = t.shareText(traderName, window.location.href);
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(t.toastCopied);
+      } catch (err) {
+        showToast(t.toastFailed);
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Replay Flow
+    replayBtn.addEventListener('click', () => {
+      traderNameInput.value = traderName === 'Trader' ? '' : traderName;
+      switchScreen(screenEntry);
+    });
+
+    // Initialize on Window Load
+    window.addEventListener('resize', () => {
+      resizeChartCanvas();
+      resizeConfettiCanvas();
+    });
+
+    window.onload = function () {
+      resizeChartCanvas();
+      resizeConfettiCanvas();
+      applyLanguage('en');
+      updateCardUI(0);
+      drawChart();
+    };
+  </script>
+</body>
+</html>
